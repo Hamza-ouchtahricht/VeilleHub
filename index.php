@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/mysql/cnx.php';
+require __DIR__ . '/config/database.php';
 $apprenant = $pdo->query('select count(*) from apprenants ')->fetchColumn();
 $sujet = $pdo->query('select count(*) from sujets')->fetchColumn();
 $presentation = $pdo->query('select count(*) from presentations')->fetchColumn();

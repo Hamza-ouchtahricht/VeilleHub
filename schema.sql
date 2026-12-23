@@ -6,12 +6,12 @@ CREATE TABLE formateurs (
 
 id int AUTO_INCREMENT  PRIMARY KEY,
 nom_complet VARCHAR(100) NOT NULL,
-email VARCHAR(150) NOT NULL UNIQUE
+email VARCHAR(150) NOT NULL UNIQUE 
 
 );
 
 CREATE TABLE sujets (
-  id int AUTO_INCREMENT  PRIMARY KEY, 
+  id int AUTO_INCREMENT PRIMARY KEY, 
   titre VARCHAR(150) NOT NULL,
   categorie ENUM(
     'front',
@@ -43,6 +43,7 @@ date_presentation DATE NOT NULL,
 note DECIMAL(4,2) NULL,
 feedback TEXT NULL,
 CONSTRAINT chk_note CHECK (note IS NULL OR note BETWEEN 0 AND 20),
+CONSTRAINT unique_presentation UNIQUE (apprenant_id, sujet_id),
 FOREIGN KEY (apprenant_id) REFERENCES apprenants(id) ON DELETE CASCADE,
 FOREIGN KEY (sujet_id) REFERENCES sujets(id) ON DELETE RESTRICT
 

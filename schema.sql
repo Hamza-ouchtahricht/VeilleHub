@@ -4,14 +4,14 @@ USE veillehub;
 
 CREATE TABLE formateurs (
 
-id int AUTO_INCREMET PRIMARY KEY,
+id int AUTO_INCREMENT  PRIMARY KEY,
 nom_complet VARCHAR(100) NOT NULL,
 email VARCHAR(150) NOT NULL UNIQUE
 
 );
 
 CREATE TABLE sujets (
-  id int AUTO_INCREMET PRIMARY KEY, 
+  id int AUTO_INCREMENT  PRIMARY KEY, 
   titre VARCHAR(150) NOT NULL,
   categorie ENUM(
     'front',
@@ -23,7 +23,7 @@ CREATE TABLE sujets (
   ) NOT NULL,
   difficulte INT NOT NULL,
   description TEXT NULL,
-  date_creation int DEFAULT (CURRENT_DATE),
+  date_creation DATE DEFAULT (CURRENT_DATE),
   formateur_id INT NOT NULL,
   CONSTRAINT chk_difficulte CHECK (difficulte IN (1, 2, 3)),
   FOREIGN KEY (formateur_id) REFERENCES formateurs(id) ON DELETE RESTRICT

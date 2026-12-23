@@ -1,25 +1,11 @@
-<<<<<<< HEAD
 <?php
 require __DIR__ . '/mysql/cnx.php';
 $apprenant = $pdo->query('select count(*) from apprenants ')->fetchColumn();
-$sujet = $pdo->query('select count(*) from sujets')->fetchColumn(); 
+$sujet = $pdo->query('select count(*) from sujets')->fetchColumn();
+$presentation = $pdo->query('select count(*) from presentations')->fetchColumn();
+$moyNote = $pdo->query('select round(avg(note),2) from presentations')->fetchColumn();
+?>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-=======
->>>>>>> 422b169d25b5c5aa017fdef3ea25715bb9e63ecf
 <!DOCTYPE html>
 <html lang="fr">
 <head>

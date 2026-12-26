@@ -1,3 +1,51 @@
+<?php 
+require __DIR__ . '/config/database.php';
+
+$erreurs = [];
+$nom_complet = '';
+$email = '';
+$nom_classe = 'A1';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+$nom_complet = trim($_POST['nom_complet']);
+$email = trim($_POST['email']);
+$nom_classe = trim($_POST['nom_classe']);
+if ($nom_complet === '') {
+    $erreurs[] = 'Le nom est obligatoire.';
+}
+// Vérifier le format gmail
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $erreurs [] = 'adresse email est invalide.';
+}
+// Vérifier existance
+$emailSQL = $pdo->quote($email);
+$existe = $pdo->query("SELECT id FROM apprenants WHERE email = $emailSQL")->fetch();
+if($existe){
+    $erreurs [] = 'Cet email est deja utilise.';
+}
+// Ajouter 
+if (count($erreurs) === 0){
+    $nom_completSQL = $pdo-> quote($nom_complet);
+    $classeSQL = $pdo->quote($nom_classe);
+    $pdo->exec("INSERT INTO apprenants 
+  (nom_complet,email,nom_classe)VALUES ($nom_completSQL,$emailSQL,$classeSQL)");
+
+  header('Location: index.php?succes=ajout');
+  exit;
+
+
+}
+
+
+} ?>
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,13 +78,17 @@
 </div>
 
 <!-- Message d'erreur -->
+ <?php if(count($erreurs)>0): ?>
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>L'adresse email n'est pas valide.</li>
+        <?php foreach ($erreurs as $erreur): ?>
+            <li> <?= htmlspecialchars($erreur) ?> </li>
+        <?php endforeach; ?>
+        
     </ul>
 </div>
-
+<?php endif; ?>
 <!-- Formulaire -->
 <section class="card">
     <form class="form" method="post" action="" novalidate>

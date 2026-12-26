@@ -1,3 +1,11 @@
+<?php
+require __DIR__ . '/../config/database.php';
+$sql = $pdo ->query('SELECT s.id AS sujet_id, f.nom_complet, s.titre, s.categorie, s.difficulte
+                     FROM formateurs AS f 
+                    RIGHT JOIN sujets AS s ON f.id = s.formateur_id')->fetchAll();
+
+$difficulte = [1 => 'Facile' , 2 => 'Moyen' , 3 => 'Difficile'];
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -28,14 +36,18 @@
     </div>
     <a class="btn" href="../sujets/create.php">+ Ajouter un sujet</a>
 </div>
-
 <!-- Message de succès -->
-<div class="alert alert-success">Le sujet a bien été enregistré.</div>
-
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'ajout') { ?>
+    <div class="alert alert-success">Le sujet a bien été enregistré.</div>
+<?php } ?>
 <!-- Message d'erreur -->
-<div class="alert alert-error">Ce sujet a déjà été présenté : il ne peut pas être supprimé.</div>
-
+<?php if (isset($_GET['error']) && $_GET['error'] == 'restrict') { ?>
+    <div class="alert alert-error">Ce sujet a déjà été présenté : il ne peut pas être supprimé.</div>
+<?php } ?>
 <!-- Tableau des sujets -->
+ <?php if(count($sql) === 0) : ?>
+    <tr><td colspan="4" class= "empty">Aucun sujet pour le moment.</td></tr>
+    <?php endif; ?>
 <section class="card table-wrap">
     <table>
         <thead>
@@ -48,32 +60,21 @@
             </tr>
         </thead>
         <tbody>
+          <?php foreach ($sql as $sujet): ?>
             <tr>
-                <td>Docker pour les débutants</td>
-                <td><span class="badge">Outils</span></td>
-                <td><span class="badge badge-green">Facile</span></td>
-                <td>Karim Alaoui</td>
+                <td><?= htmlspecialchars($sujet['titre']) ?></td>
+                <td><span class="badge"><?= htmlspecialchars($sujet['categorie']) ?></span></td>
+                <td><span class="badge badge-green"><?= $difficulte[$sujet['difficulte']] ?></span></td>
+                <td><?= htmlspecialchars($sujet['nom_complet'] ?? '') ?></td>
                 <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=1">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
+                    <a class="btn btn-light btn-sm" href="edit.php?id=<?= $sujet['sujet_id'] ?>">Modifier</a>
+                    <form method="post" action="delete.php">
+                        <input type="hidden" name="id" value="<?= $sujet['sujet_id'] ?>">
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
                     </form>
                 </td>
             </tr>
-            <tr>
-                <td>Les jointures SQL</td>
-                <td><span class="badge">Base de données</span></td>
-                <td><span class="badge badge-amber">Moyen</span></td>
-                <td>Nadia Chraibi</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../sujets/edit.php?id=2">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </section>
